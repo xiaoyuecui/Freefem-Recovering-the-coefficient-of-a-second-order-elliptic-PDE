@@ -1,0 +1,66 @@
+real t0=clock();
+load "Element_P3";
+load "Element_P4";
+
+int n = 16; //mesh
+mesh Th = square(n, n);
+fespace Vh(Th, P1); //P1,2,3
+fespace Wh(Th, P2); //+1
+Vh mu, muold, gradMu, gradtest;
+Wh u, q, zh, v;
+
+real rho1=1, rho2=2;
+real s = 0.1;//step size
+real TOL = 1e-6;
+int iter=1, iterMax =15;
+
+// initial value
+//mu = 1+0.25*sin(2*pi*x)*sin(2*pi*y);
+//mu = 1+((x-0.5)^2+(y-0.5)^2<1./9.)*rho2+((x-0.5)^2+(y-0.5)^2>=1./9.)*rho1;
+//func muTrue = 1+0.25*sin(2*pi*x)*sin(2*pi*y); //smooth coefficient
+// 1 convex u satisfies assumptions everywhere
+//q = 1*(x+1)*(x+1)*(y+1)*(y+1);// 1 convex u satisfies assumptions everywhere
+//func f = -1*(0.5*(y+1)^2 * (sin(2*pi*x)*sin(2*pi*y) + (x+1)*2*pi*cos(2*pi*x)*sin(2*pi*y)) + 0.5*(x+1)^2 * (sin(2*pi*x)*sin(2*pi*y) + (y+1)*2*pi*sin(2*pi*x)*cos(2*pi*y))-2*((y+1)^2+(x+1)^2));
+// 2 convex u satisfies assumptions except in one point
+//q = x*(1-x)*y*(1-y);//also use in discontinuous case
+//func f = -((0.5*pi*cos(2*pi*x)*sin(2*pi*y)) * ((1-2*x)*y*(1-y))+ (0.5*pi*sin(2*pi*x)*cos(2*pi*y)) * ((1-2*y)*x*(1-x)) + (0.25*sin(2*pi*x)*sin(2*pi*y)) * (-2*(y*(1-y) + x*(1-x)))-2*(x*(1-x)+y*(1-y)));//2
+// 3 does not satisfy assumptions
+//q = -sin(2*pi*x)*sin(2*pi*y);
+//func f = pi^2 * (cos(4*pi*x)*sin(2*pi*y)^2 + cos(4*pi*y)*sin(2*pi*x)^2) - 8*pi^2 *sin(2*pi*x)*sin(2*pi*y);
+// 5 Discontinuous u
+//func f = ((x-0.5)^2+(y-0.5)^2 < 1./9.)*(-6)+((x-0.5)^2+(y-0.5)^2 >= 1./9.)*(-8);
+//func muTrue=1+((x-0.5)^2+(y-0.5)^2<1./9.)*rho2+((x-0.5)^2+(y-0.5)^2>=1./9.)*rho1;
+//q=((x-0.5)^2+(y-0.5)^2<1./9.)*(((x-0.5)^2+(y-0.5)^2)/rho2+1./9.*(1./rho1-1./rho2))+((x-0.5)^2+(y-0.5)^2>=1./9.)*(((x-0.5)^2+(y-0.5)^2)/rho1);
+
+for (iter = 1; iter <= iterMax; iter++) {
+    cout << "iter= " << iter << endl;
+
+    solve eq1(u, v)
+        = int2d(Th)(mu*(dx(u)*dx(v) + dy(u)*dy(v)))
+        - int2d(Th)(f*v)
+        + on(1,2,3,4,u=q);
+
+    solve eq2(zh, v)
+        = int2d(Th)(mu*(dx(zh)*dx(v) + dy(zh)*dy(v)))
+        + int2d(Th)(u*v)
+        - int2d(Th)(q*v)
+        + on(1,2,3,4, zh=0);
+
+    solve grad(gradMu, gradtest) = 
+        int2d(Th)(gradMu*gradtest)
+        - int2d(Th)(1*(dx(u)*dx(zh) + dy(u)*dy(zh))*gradtest); 
+        //- int2d(Th)(hTriangle*(dx(mu)*dx(gradtest)+dy(mu)*dy(gradtest))); //regularization \nabla\mu
+
+    muold = mu;
+    mu[] -= s * gradMu[];
+
+cout << "gradMu=" << sqrt(int2d(Th)(gradMu^2)) << endl;
+//cout << "epsilon= "<< sqrt(int2d(Th)((q-u)^2)) << endl;
+cout << "L2 err= " << sqrt(int2d(Th)((mu-muTrue)^2)/int2d(Th)((muTrue)^2)) << endl;
+
+if (sqrt(int2d(Th)((gradMu)^2)) < TOL)  {break;}
+
+//plot(mu, value = true, fill = true, wait = true); 
+}
+real t1=clock();
+cout << "CPU time = " << (t1 - t0) << " seconds" << endl;

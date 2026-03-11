@@ -1,0 +1,51 @@
+load "Element_P3";
+load "Element_P4";
+//func muTrue = 1 + 0.25*sin(2*pi*x)*sin(2*pi*y); //smooth coefficient
+// 1 convex u satisfies assumptions everywhere
+//func uTrue = (x+1)*(x+1)*(y+1)*(y+1);
+//func f = -(0.5*(y+1)^2 * (sin(2*pi*x)*sin(2*pi*y) + (x+1)*2*pi*cos(2*pi*x)*sin(2*pi*y)) + 0.5*(x+1)^2 * (sin(2*pi*x)*sin(2*pi*y) + (y+1)*2*pi*sin(2*pi*x)*cos(2*pi*y)));
+// 2 convex u satisfies assumptions except in one point
+//func uTrue =x*(1-x)*y*(1-y); 
+//func f = -((0.5*pi*cos(2*pi*x)*sin(2*pi*y)) * ((1-2*x)*y*(1-y))+ (0.5*pi*sin(2*pi*x)*cos(2*pi*y)) * ((1-2*y)*x*(1-x)) + (0.25*sin(2*pi*x)*sin(2*pi*y)) * (-2*(y*(1-y) + x*(1-x))));
+// 3 does not satisfy assumptions
+//func uTrue = -sin(2*pi*x)*sin(2*pi*y); 
+//func f = pi^2 * (cos(4*pi*x)*sin(2*pi*y)^2 + cos(4*pi*y)*sin(2*pi*x)^2);
+// 4 inflow flux without imposing bc
+//func uTrue = -(x^2+y^2)+x+y;
+//func f = sin(2*pi*x)*sin(2*pi*y) - 0.5*pi * ((1 - 2*x)*cos(2*pi*x)*sin(2*pi*y)+ (1 - 2*y)*sin(2*pi*x)*cos(2*pi*y) );
+// 5 Discontinuous u
+//real rho1=1, rho2=2;
+//func f = -4;
+//func muTrue=1+((x-0.5)^2+(y-0.5)^2<1./9.)*rho2+((x-0.5)^2+(y-0.5)^2>=1./9.)*rho1;
+//func uTrue=((x-0.5)^2+(y-0.5)^2<1./9.)*(((x-0.5)^2+(y-0.5)^2)/rho2+1./9.*(1./rho1-1./rho2))+((x-0.5)^2+(y-0.5)^2>=1./9.)*(((x-0.5)^2+(y-0.5)^2)/rho1);
+
+for (int n = 16; n <= 256; n *= 2) {
+    mesh Th = square(n, n);
+    mesh Sh = square(5,5);
+    fespace Vh(Th, P1);//P1,2,3
+    fespace Wh(Th, P4);
+    fespace V1(Sh, P1);
+    //fespace RT(Th, RT0); 
+    
+    Wh u = uTrue; 
+    Vh mu, v;
+    Vh zh, w;
+    real h = 1./n;
+
+    V1 pert=2*u*(randreal1() - 0.5);
+    //u = u+0.001*pert;
+
+problem IAL(mu,zh,v,w) = 
+    int2d(Th)(mu *(dx(u)*dx(v) + dy(u)*dy(v))) 
+    - int2d(Th)(hTriangle * ((dx(zh)*dx(v) + dy(zh)*dy(v))))
+    - int2d(Th)(f*v)
+    + int2d(Th)(w *(dx(u)*dx(zh) + dy(u)*dy(zh)))
+    + int2d(Th)(hTriangle * ((dx(mu)*dx(w) + dy(mu)*dy(w))))
+    + on(1,2,3,4, mu=0, zh=0);
+
+IAL;
+cout << "L2 error:" << sqrt(int2d(
+    Th)((1+mu-muTrue)^2)/int2d(Th)((muTrue)^2)) << " " << sqrt(int2d(Th)(zh^2)) << endl;
+    mu=mu+1;
+    plot(mu, value = true, fill = true, wait = true);
+}
