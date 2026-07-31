@@ -15,7 +15,7 @@ $$
 (\mu_0\nabla u,\nabla v)_\Omega = (f,v)_\Omega - (\nabla u,\nabla v)_\Omega, \quad \forall v \in H_0^1(\Omega).
 $$
 
-Equivalent **transport form**:
+Equivalent transport form:
 
 $$
 (\beta\cdot\nabla\mu_0 + \sigma\mu_0,\; v)_\Omega = (f_0,\; v)_\Omega,
@@ -24,7 +24,7 @@ $$
 where $\beta=-\nabla u$, $\sigma=-\Delta u$, and $f_0 = f + \Delta u$.
 
 
-## 1. Galerkin Method
+### 1. Galerkin Method
 Find $\mu_{0h} \in V_h \subset H_0^1$:
 
 $$
@@ -34,7 +34,7 @@ $$
 **Convergence**: $O(h)$.
 
 
-## 2. SUPG Stabilization
+### 2. SUPG Stabilization
 Add streamline diffusion to the test function:
 
 $$
@@ -44,7 +44,7 @@ $$
 where $\mathcal{L}\mu = \beta\cdot\nabla\mu + \sigma\mu$ and $\tau = h/(2|\beta|+\varepsilon$.
 
 
-## 3. Augmented Lagrangian (AL)
+### 3. Augmented Lagrangian (AL)
 Introduce multiplier $z_h$. Stationary point $(\mu_{0h},z_h)\in V_h\times W_h$ satisfies:
 
 $$
@@ -60,7 +60,7 @@ $$
 **Convergence**: $O(h^2)$ in our implementation.
 
 
-## 4. Nonlinear Adjoint Method
+### 4. Nonlinear Adjoint Method
 Given an approximate measurement $q \approx u$, define $u_h(\mu_h)$ by
 
 $$
@@ -73,7 +73,7 @@ $$
 J(\mu_h) = \frac{1}{2} \| q - u_h(\mu_h) \|_\Omega^2.
 $$
 
-### Euler–Lagrange System
+#### Euler–Lagrange System
 
 Define the Lagrangian functional:
 
