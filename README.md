@@ -1,7 +1,5 @@
 # Coefficient recovery in elliptic PDEs: linear vs nonlinear finite element methods
 
-**Grade**: 66.25
-
 ## Problem Statement
 Recover $\mu$ from known $u$:
 
@@ -48,13 +46,13 @@ where $\mathcal{L}\mu = \beta\cdot\nabla\mu + \sigma\mu$ and $\tau = h/(2|\beta|
 Introduce multiplier $z_h$. Stationary point $(\mu_{0h},z_h)\in V_h\times W_h$ satisfies:
 
 $$
-L(\mu_{0h}, z_h) = \frac{1}{2}\epsilon(\mu_{0h}) + a(\mu_{0h}, z_h) - (f_0, z_h)_\Omega - \frac{h}{2}\|\nabla z_h\|_\Omega^2,
+L(\mu_{0h}, z_h) = \frac{1}{2}\epsilon(\mu_{0h}) + a(\mu_{0h}, z_h) - (f_0, z_h)_\Omega - \frac{h}{2}||\nabla z_h||_\Omega^2,
 $$
 
 where the least-squares residual is
 
 $$
-\epsilon(\mu) = h \|\nabla\cdot(\mu\nabla u) + f_0\|_\Omega^2.
+\epsilon(\mu) = h ||\nabla\cdot(\mu\nabla u) + f_0||_\Omega^2.
 $$
 
 **Convergence**: $O(h^2)$ in our implementation.
@@ -70,7 +68,7 @@ $$
 The parameter $\mu_h$ is found by minimizing
 
 $$
-J(\mu_h) = \frac{1}{2} \| q - u_h(\mu_h) \|_\Omega^2.
+J(\mu_h) = \frac{1}{2} || q - u_h(\mu_h) ||_\Omega^2.
 $$
 
 #### Euler–Lagrange System
@@ -78,12 +76,12 @@ $$
 Define the Lagrangian functional:
 
 $$
-L(\mu_h, u_h, z_h) = \frac{1}{2} \| q - u_h \|_\Omega^2 + (\mu_h \nabla u_h, \nabla z_h)_\Omega - (f, z_h)_\Omega.
+L(\mu_h, u_h, z_h) = \frac{1}{2} || q - u_h ||_\Omega^2 + (\mu_h \nabla u_h, \nabla z_h)_\Omega - (f, z_h)_\Omega.
 $$
 
 Update via steepest descent: $\mu^{n+1} = \mu^n - s(\nabla u^n\cdot\nabla z^n)$.
 
-**Convergence**: $\|\mu-\mu_h\|_\Omega \le C(h^{k+1} + h^{-1}\varepsilon)$ (smooth case). For discontinuous $\mu$: $O(h^{1/2})$.
+**Convergence**: $||\mu-\mu_h||_\Omega \le C(h^{k+1} + h^{-1}\varepsilon)$ (smooth case). For discontinuous $\mu$: $O(h^{1/2})$.
 
 ## Contributions & Originality
 
@@ -91,6 +89,6 @@ Update via steepest descent: $\mu^{n+1} = \mu^n - s(\nabla u^n\cdot\nabla z^n)$.
 
 2. **Systematic comparison of linear methods**: AL converges in oscillating cases where SUPG diverges.
 
-3. **Nonlinear for discontinuous μ**: Linear methods diverge on piecewise constant `μ`; nonlinear achieves $O(h^\frac12)$.
+3. **Nonlinear for discontinuous μ**: Linear methods diverge on piecewise constant $\mu$; nonlinear achieves $O(h^\frac12)$.
 
 4. **Negative result**: AL solution is a local minimum of the nonlinear functional — hybrid (AL + nonlinear) does not improve accuracy.
