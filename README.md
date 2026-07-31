@@ -1,4 +1,4 @@
-# Coefficient recovery in elliptic PDEs: linear vs nonlinear finite element methods
+# Coefficient recovery in elliptic PDEs using FreeFEM++: linear vs nonlinear finite element methods
 
 ## Problem Statement
 Recover $\mu$ from known $u$:
